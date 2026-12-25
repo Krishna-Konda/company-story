@@ -31,6 +31,10 @@ const sections = [
   { id: "references", label: "Filing references", Icon: FileText },
 ];
 
+const scrollToSection = (id: string) => {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+};
+
 export function CompanyReport({ r, back }: { r: ReportData; back: () => void }) {
   const years = r.years, have = years.filter(y => y.id), last = have[have.length - 1];
   const kpis: [string, string, number | null | undefined][] = [
@@ -43,7 +47,7 @@ export function CompanyReport({ r, back }: { r: ReportData; back: () => void }) 
   return (
     <div className="min-h-screen bg-[#FBFAFC] text-[#172334]">
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-[#E8E5EA] bg-white lg:flex print:hidden">
-        <button onClick={back} className="flex h-[72px] items-center gap-3 border-b border-[#E8E5EA] px-6 text-left">
+        <button type="button" onClick={() => document.getElementById("overview")?.scrollIntoView({ behavior: "smooth" })} className="flex h-[72px] items-center gap-3 border-b border-[#E8E5EA] px-6 text-left">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F8F6F9] text-[#A35FB1]"><BarChart3 size={20} /></span>
           <span><span className="block font-bold">Company Story</span><span className="text-xs text-[#66636B]">Financial dashboard</span></span>
         </button>
@@ -51,9 +55,9 @@ export function CompanyReport({ r, back }: { r: ReportData; back: () => void }) 
           <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-[#96919B]">Report</p>
           <nav aria-label="Report sections" className="space-y-1">
             {sections.map(({ id, label, Icon }, index) => (
-              <a key={id} href={`#${id}`} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${index === 0 ? "bg-[#F8F6F9] font-semibold text-[#A35FB1]" : "text-[#66636B] hover:bg-[#F8F6F9] hover:text-[#172334]"}`}>
+              <button key={id} type="button" onClick={() => scrollToSection(id)} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${index === 0 ? "bg-[#F8F6F9] font-semibold text-[#A35FB1]" : "text-[#66636B] hover:bg-[#F8F6F9] hover:text-[#172334]"}`}>
                 <Icon size={17} />{label}
-              </a>
+              </button>
             ))}
           </nav>
         </div>
@@ -77,7 +81,7 @@ export function CompanyReport({ r, back }: { r: ReportData; back: () => void }) 
 
         <main className="mx-auto max-w-[1440px] space-y-8 px-4 py-7 md:px-8 md:py-9 print:max-w-none print:px-0">
           <nav aria-label="Report sections" className="flex gap-2 overflow-x-auto pb-1 lg:hidden print:hidden">
-            {sections.map(({ id, label }) => <a key={id} href={`#${id}`} className="shrink-0 rounded-full border border-[#E8E5EA] bg-white px-3 py-2 text-xs font-medium text-[#66636B] hover:border-[#A35FB1]/40 hover:text-[#A35FB1]">{label}</a>)}
+            {sections.map(({ id, label }) => <button key={id} type="button" onClick={() => scrollToSection(id)} className="shrink-0 rounded-full border border-[#E8E5EA] bg-white px-3 py-2 text-xs font-medium text-[#66636B] hover:border-[#A35FB1]/40 hover:text-[#A35FB1]">{label}</button>)}
           </nav>
 
           <section id="overview" className="scroll-mt-24 space-y-5">
@@ -91,9 +95,9 @@ export function CompanyReport({ r, back }: { r: ReportData; back: () => void }) 
             </div>
 
             <div className="flex flex-wrap gap-2 pt-1 print:hidden">
-              <a href="#financials" className="inline-flex items-center gap-2 rounded-full bg-[#A35FB1] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8F509D]"><BarChart3 size={16} />Financial overview</a>
-              <a href="#timeline" className="inline-flex items-center gap-2 rounded-full bg-[#F0EEF2] px-4 py-2 text-sm font-medium text-[#4F4A55] hover:bg-[#E8E5EA]"><CalendarDays size={16} />Company timeline</a>
-              <a href="#references" className="inline-flex items-center gap-2 rounded-full bg-[#F0EEF2] px-4 py-2 text-sm font-medium text-[#4F4A55] hover:bg-[#E8E5EA]"><FileText size={16} />Source records</a>
+              <button type="button" onClick={() => scrollToSection("financials")} className="inline-flex items-center gap-2 rounded-full bg-[#A35FB1] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8F509D]"><BarChart3 size={16} />Financial overview</button>
+              <button type="button" onClick={() => scrollToSection("timeline")} className="inline-flex items-center gap-2 rounded-full bg-[#F0EEF2] px-4 py-2 text-sm font-medium text-[#4F4A55] hover:bg-[#E8E5EA]"><CalendarDays size={16} />Company timeline</button>
+              <button type="button" onClick={() => scrollToSection("references")} className="inline-flex items-center gap-2 rounded-full bg-[#F0EEF2] px-4 py-2 text-sm font-medium text-[#4F4A55] hover:bg-[#E8E5EA]"><FileText size={16} />Source records</button>
             </div>
 
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(260px,0.7fr)]">
