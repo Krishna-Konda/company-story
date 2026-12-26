@@ -5,6 +5,7 @@ import type { Year } from "./calculateMetrics";
 import { toINR } from "../utils/currency";
 import { toISO } from "../utils/date";
 import { growth, margin, isUnusual } from "../utils/calculations";
+import { parseFilings } from "./parseFilings";
 
 const run = () => { const c: any = {}; stages({ data: SAMPLE, name: "", from: "", to: "" }).forEach(s => s[1](c)); return c; };
 const year = (fy: string) => run().years.find((y: Year) => y.fy === fy);
@@ -16,3 +17,7 @@ it("handles growth, margin and zero revenue", () => { expect(growth(150, 100)).t
 it("keeps losses negative", () => expect(year("2016-17").profit).toBe(-310000));
 it("leaves the missing year empty", () => expect(year("2020-21").revenue).toBeNull());
 it("flags unusual changes", () => { expect(year("2023-24").unusual).toBe(true); expect(isUnusual(120, 100)).toBe(false); });
+it("rejects unknown fields and oversized uploads", () => {
+  expect(() => parseFilings(JSON.stringify({ company: "X", filings: [{ id: "1", form: "Incorporation", filed: "2020-01-01", extra: true }] }))).toThrow();
+  expect(() => parseFilings("x".repeat(5 * 1024 * 1024 + 1))).toThrow("too large");
+});

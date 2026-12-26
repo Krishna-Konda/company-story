@@ -5,21 +5,23 @@ import { toISO, niceDate } from "../utils/date";
 import { pct } from "../utils/currency";
 import type { Year } from "./calculateMetrics";
 
-export const base = { id: z.string().min(1), filed: z.string().refine(s => !!toISO(s), "Date must be YYYY-MM-DD or DD/MM/YYYY"),
+export const base = { id: z.string().trim().min(1).max(64), filed: z.string().refine(s => !!toISO(s), "Date must be YYYY-MM-DD or DD/MM/YYYY"),
   financial_year: z.string().regex(/^\d{4}-\d{2}$/, "Use a year like 2018-19").nullish() };
-export const money = { lender: z.string(), amount_inr: z.number().nonnegative() };
+export const money = { lender: z.string().trim().min(1).max(200), amount_inr: z.number().nonnegative().finite() };
+const strict = <T extends z.ZodRawShape>(shape: T) => z.object(shape).strict();
 export const filingSchema = z.discriminatedUnion("form", [
-  z.object({ ...base, form: z.literal("Accounts"), financial_year: z.string().regex(/^\d{4}-\d{2}$/), unit: z.enum(["rupees", "lakhs", "crores"], { message: "Unsupported unit (use rupees, lakhs or crores)" }), revenue: z.number().nullish(), profit: z.number().nullish(), note: z.string().optional() }),
-  z.object({ ...base, form: z.literal("Incorporation"), directors: z.array(z.string()).optional(), capital_inr: z.number().optional() }),
-  z.object({ ...base, form: z.literal("Annual return"), shareholders: z.number().optional() }),
-  z.object({ ...base, form: z.literal("Share allotment"), shares: z.number(), raised_inr: z.number().optional() }),
-  z.object({ ...base, form: z.literal("Director joined"), name: z.string() }),
-  z.object({ ...base, form: z.literal("Director left"), name: z.string() }),
-  z.object({ ...base, form: z.literal("Loan registered"), ...money }),
-  z.object({ ...base, form: z.literal("Loan repaid"), ...money }),
+  strict({ ...base, form: z.literal("Accounts"), financial_year: z.string().regex(/^\d{4}-\d{2}$/), unit: z.enum(["rupees", "lakhs", "crores"], { message: "Unsupported unit (use rupees, lakhs or crores)" }), revenue: z.number().finite().nullish(), profit: z.number().finite().nullish(), note: z.string().max(500).optional() }),
+  strict({ ...base, form: z.literal("Incorporation"), directors: z.array(z.string().trim().min(1).max(120)).max(200).optional(), capital_inr: z.number().nonnegative().finite().optional() }),
+  strict({ ...base, form: z.literal("Annual return"), shareholders: z.number().int().nonnegative().finite().optional() }),
+  strict({ ...base, form: z.literal("Share allotment"), shares: z.number().int().nonnegative().finite(), raised_inr: z.number().nonnegative().finite().optional() }),
+  strict({ ...base, form: z.literal("Director joined"), name: z.string().trim().min(1).max(120) }),
+  strict({ ...base, form: z.literal("Director left"), name: z.string().trim().min(1).max(120) }),
+  strict({ ...base, form: z.literal("Loan registered"), ...money }),
+  strict({ ...base, form: z.literal("Loan repaid"), ...money }),
 ]);
-export const schema = z.object({ company: z.string({ message: "Company name is missing" }).trim().min(1, "Company name is missing"),
-  filings: z.array(filingSchema, { message: "The filings array is missing" }).min(1, "The filings array is empty") });
+export const schema = z.object({ company: z.string({ message: "Company name is missing" }).trim().min(1, "Company name is missing").max(200),
+  note: z.string().max(500).optional(),
+  filings: z.array(filingSchema, { message: "The filings array is missing" }).min(1, "The filings array is empty").max(5000) }).strict();
 
 export function dataChecks(unique: Rec[], years: Year[]): Issue[] {
   const out: Issue[] = [], accounts = unique.filter(r => r.form === "Accounts");

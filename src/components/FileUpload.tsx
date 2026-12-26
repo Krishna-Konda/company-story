@@ -18,6 +18,7 @@ export function FileUpload({ start }: { start: (i: Input) => void }) {
   const read = async (f?: File) => {
     if (!f) return;
     if (!f.name.toLowerCase().endsWith(".json")) { clear(); setError("Choose a .json file."); return; }
+    if (f.size > 5 * 1024 * 1024) { clear(); setError("File is too large (max 5 MB)."); return; }
     try { accept(await f.text(), f); } catch { setError("The file could not be read."); }
   };
   const fys = [...new Set((data?.filings ?? []).map(f => f.financial_year ?? fyOfDate(toISO(f.filed)!)))].sort() as string[];
