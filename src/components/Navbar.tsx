@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
-import { BarChart3 } from "lucide-react";
 import { primary } from "../utils/styles";
 
 export function Navbar({ navigate }: { navigate: (path: string) => void }) {
@@ -29,7 +28,7 @@ export function Navbar({ navigate }: { navigate: (path: string) => void }) {
           onClick={() => navigate("/")}
           className="flex items-center gap-2 text-lg font-bold"
         >
-          <BarChart3 className="text-[#A35FB1]" />
+          <img src="/company-story-logo.png" alt="" className="h-8 w-8 object-contain" />
           Company Story
         </button>
         <div className="flex items-center gap-3 text-sm">

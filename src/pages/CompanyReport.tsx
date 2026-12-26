@@ -9,7 +9,6 @@ import {
   ShieldCheck,
   Upload,
 } from "lucide-react";
-import { StatCard } from "../components/StatCard";
 import { RevenueProfitChart } from "../components/RevenueProfitChart";
 import { CompanyTimeline } from "../components/CompanyTimeline";
 import { CorporateEvents } from "../components/CorporateEvents";
@@ -19,7 +18,8 @@ import { DataQualityReport } from "../components/DataQualityReport";
 import { FilingReferences } from "../components/FilingReferences";
 import type { ReportData } from "../types/report";
 import { inr, pct } from "../utils/currency";
-import { primary, ghost } from "../utils/styles";
+import { tone } from "../utils/calculations";
+import { card, ghost, primary } from "../utils/styles";
 
 const sections = [
   { id: "overview", label: "Overview", Icon: BarChart3 },
@@ -48,7 +48,7 @@ export function CompanyReport({ r, back }: { r: ReportData; back: () => void }) 
     <div className="min-h-screen bg-[#FBFAFC] text-[#172334]">
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-[#E8E5EA] bg-white lg:flex print:hidden">
         <button type="button" onClick={() => document.getElementById("overview")?.scrollIntoView({ behavior: "smooth" })} className="flex h-[72px] items-center gap-3 border-b border-[#E8E5EA] px-6 text-left">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F8F6F9] text-[#A35FB1]"><BarChart3 size={20} /></span>
+          <img src="/company-story-logo.png" alt="" className="h-9 w-9 rounded-xl object-contain" />
           <span><span className="block font-bold">Company Story</span><span className="text-xs text-[#66636B]">Financial dashboard</span></span>
         </button>
         <div className="px-4 pt-7">
@@ -118,7 +118,13 @@ export function CompanyReport({ r, back }: { r: ReportData; back: () => void }) 
           </section>
 
           <section aria-label="Key financial metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {kpis.map(([label, value, v]) => <StatCard key={label} label={last ? `${label} (FY ${last.fy})` : label} value={value} trend={v} warning={last?.unusual && label === "Revenue growth"} />)}
+            {kpis.map(([label, value, v]) => (
+              <div key={label} className={card}>
+                <p className="text-sm text-[#66636B]">{last ? `${label} (FY ${last.fy})` : label}</p>
+                <p className={`mt-2 text-2xl font-bold ${tone(v)}`}>{value}</p>
+                {last?.unusual && label === "Revenue growth" && <p className="text-sm text-[#D97706]">Unusual change, verify</p>}
+              </div>
+            ))}
           </section>
 
           <RevenueProfitChart years={years} />
